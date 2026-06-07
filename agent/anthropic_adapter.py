@@ -1921,8 +1921,13 @@ def convert_messages_to_anthropic(
                     new_content.append(b)
                     continue
                 if b.get("signature") or b.get("data"):
-                    # Anthropic-signed block — upstream can't validate, strip
-                    continue
+                    # Anthropic-signed block — upstream can't validate, strip.
+                    # DeepSeek assigns its own UUID-format signatures that must
+                    # round-trip; stripping them causes HTTP 400 "content[].thinking
+                    # must be passed back to the API" (hermes-agent#16748).
+                    if not _is_deepseek_anthropic_endpoint(base_url):
+                        continue
+                    # Fall through — preserve DeepSeek's signed thinking blocks
                 # Unsigned thinking (synthesised from reasoning_content) —
                 # keep it: the upstream needs it for message-history validation.
                 new_content.append(b)

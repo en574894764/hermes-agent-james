@@ -303,6 +303,7 @@ _PROVIDER_VISION_MODELS: Dict[str, str] = {
 _PROVIDERS_WITHOUT_VISION: frozenset = frozenset({
     "kimi-coding",
     "kimi-coding-cn",
+    "deepseek",
 })
 
 # OpenRouter app attribution headers (base — always sent).
@@ -2778,6 +2779,13 @@ def _try_main_agent_model_fallback(
         return None, None, ""
     if _is_provider_unhealthy(main_provider):
         _log_skip_unhealthy(main_provider, task)
+        return None, None, ""
+
+    if task == "vision" and main_provider.lower() in _PROVIDERS_WITHOUT_VISION:
+        logger.debug(
+            "Auxiliary vision: skipping main-agent fallback — %s does not "
+            "support vision input", main_provider,
+        )
         return None, None, ""
 
     try:
